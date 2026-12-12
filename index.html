@@ -343,6 +343,7 @@ const LINKS = [
   { icon:'ig', label:'Instagram', handle:'@beyond.musta',     link:'https://www.instagram.com/beyond.musta/' },
   { icon:'fb', label:'Facebook',  handle:'Mustafizur Rahman', link:'https://www.facebook.com/share/1MCJC3zhcd/' },
   { icon:'yt', label:'YouTube',   handle:'Coming soon',       link:'' },
+  { icon:'sk', label:'SupportKori', handle:'supportkori.com/mustaa', link:'https://www.supportkori.com/mustaa' },
   { icon:'dc', label:'Discord',   handle:'beyond.musta',      link:'', copy:'beyond.musta' },
   { icon:'mail', label:'Email',   handle:'',                  link:'email' }
 ];
@@ -373,13 +374,13 @@ const WORK = {
       { title:'', link:'https://drive.google.com/file/d/1zsgseBh9jsSTE6kJB7dNcYcN6hoKzeO0/view' },
     ]},
     { name:'Product promo', ratio:'16:9', note:'Short, sharp videos that make your offer look its best and get it noticed.', videos:[
+      { title:'', link:'https://drive.google.com/file/d/1vJzxOhx6SF9l1BtBUlRbvQoH4ElYaAeg/view' },
     ]}
   ],
   bangladesh: [
     { name:'Reels & shorts', ratio:'9:16', note:'Vertical videos that help local brands get seen on Facebook, Instagram and TikTok.', videos:[
     ]},
     { name:'Business promo', ratio:'9:16', note:'Show customers what makes your business worth choosing.', videos:[
-      { title:'', link:'https://drive.google.com/file/d/1vJzxOhx6SF9l1BtBUlRbvQoH4ElYaAeg/view' },
     ]},
     { name:'Real estate', ratio:'16:9', note:'Property videos that let buyers walk through before they visit.', videos:[
     ]},
@@ -393,7 +394,7 @@ const PLUGINS = [
   { name:'Beyond Carousel', type:'After Effects plugin',
     about:'Build carousel and scroll-style motion from one clean panel, in a few clicks.',
     image:'',            // e.g. 'plugins/beyond-carousel.jpg'
-    link:'',             // your SupportKori store link
+    link:'https://www.supportkori.com/mustaa/extras/beyond-carousel-after-effects-plugin-v100-cohc',   // your SupportKori store link
     button:'Get Beyond Carousel' }
 ];
 
@@ -418,6 +419,7 @@ const ICONS = {
   fb:'<path d="M14.5 21v-8h2.6l.4-3h-3V8.2c0-.9.3-1.5 1.6-1.5h1.6V4.1A20 20 0 0 0 15.4 4C13 4 11.5 5.4 11.5 8v2H9v3h2.5v8"/>',
   yt:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
   dc:'<path d="M7 7.5C10.2 6.2 13.8 6.2 17 7.5 18.8 10 19.6 13 19.4 16.2 17.9 17.4 16.5 18 15 18.3l-1-1.6M7 7.5C5.2 10 4.4 13 4.6 16.2 6.1 17.4 7.5 18 9 18.3l1-1.6"/><circle cx="9.5" cy="12.5" r="1"/><circle cx="14.5" cy="12.5" r="1"/>',
+  sk:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 3.5c0 1-1 1.5-1 2.5M12 3.5c0 1-1 1.5-1 2.5"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>'
 };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>`;
