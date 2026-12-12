@@ -202,7 +202,7 @@ footer a:hover{color:var(--ink)}
 .frame .play{display:flex;align-items:center;justify-content:center}
 .frame .play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
 .frame .play .pbtn{position:relative;z-index:1;flex:none}
-.lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:56px 16px 24px;background:rgba(0,0,0,.94)}
+.lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:56px 16px 24px;background:#000}
 .lb[hidden]{display:none}
 .lbf{position:relative;background:#000;border-radius:16px;overflow:hidden}
 .lbf.h{width:min(100%,calc((100vh - 96px)*16/9));aspect-ratio:16/9}
@@ -544,6 +544,8 @@ lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lb
 addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
 $('#cats').addEventListener('click', e => {
   const d = e.target.closest('[data-drive]'); if (!d) return;
+  /* phones: Drive's player is unreliable inside other sites, so open it in Drive's own page */
+  if (matchMedia('(pointer: coarse)').matches) { window.open(`https://drive.google.com/file/d/${d.dataset.drive}/view`, '_blank', 'noopener'); return; }
   const f = lb.querySelector('.lbf'); f.className = 'lbf ' + d.dataset.r;
   f.innerHTML = `<iframe src="https://drive.google.com/file/d/${d.dataset.drive}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`;
   lb.hidden = false; document.documentElement.style.overflow = 'hidden';
@@ -578,6 +580,13 @@ $('#plugs').innerHTML = PLUGINS.map(p => {
   <div class="body"><span class="mono">${esc(p.type)}</span><h3 style="font-size:24px">${esc(p.name)}</h3><p>${esc(p.about)}</p>
   ${u ? `<a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">${esc(p.button || 'Get it')} <span class="ar">→</span></a>` : '<span class="btn" aria-disabled="true" style="opacity:.5;cursor:default">Store link soon</span>'}</div></article>`;
 }).join('');
+/* iPhone only autoplays a video when it is muted in code, not just in HTML */
+document.querySelectorAll('.plug .art video').forEach(v => {
+  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+  const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  go(); v.addEventListener('loadeddata', go, { once: true });
+  addEventListener('touchstart', go, { once: true, passive: true });
+});
 
 /* top bar: solid after scrolling, hides going down, returns going up */
 const bar = $('#topbar'), hero = $('#hero'), tl = $('#tl'), trk = $('#trk2');
