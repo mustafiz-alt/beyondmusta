@@ -164,7 +164,7 @@ section{padding:clamp(96px,13vw,160px) 0 0}
 .plug{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(135deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 55%,rgba(255,255,255,.01));overflow:hidden;display:flex;flex-direction:column;transition:border-color .35s}
 .plug:hover{border-color:var(--line2)}
 .plug .art{aspect-ratio:16/9;position:relative;display:grid;place-items:center;border-bottom:1px solid var(--line);background:radial-gradient(70% 90% at 50% 40%,#181818,#080808);overflow:hidden}
-.plug .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.plug .art img,.plug .art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .slides{display:flex;gap:10px;align-items:center}
 .slides i{width:46px;height:74px;border:1px solid rgba(255,255,255,.5);border-radius:12px;background:#0e0e0e}
 .slides i:nth-child(3){width:64px;height:102px;border-color:#fff;box-shadow:0 0 34px rgba(255,255,255,.4);background:#181818}
@@ -198,6 +198,30 @@ footer a:hover{color:var(--ink)}
 .mk{position:absolute;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(255,255,255,.55)}
 .ph2{position:absolute;top:9px;bottom:9px;left:calc(var(--p)*100%);width:2px;margin-left:-1px;border-radius:2px;background:#fff;box-shadow:0 0 12px #fff}
 .ph2::before{content:"";position:absolute;top:-4px;left:-4px;width:10px;height:10px;border-radius:50%;background:#fff}
+
+.frame .play{display:flex;align-items:center;justify-content:center}
+.frame .play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+.frame .play .pbtn{position:relative;z-index:1;flex:none}
+.lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:56px 16px 24px;background:rgba(0,0,0,.94)}
+.lb[hidden]{display:none}
+.lbf{position:relative;background:#000;border-radius:16px;overflow:hidden}
+.lbf.h{width:min(100%,calc((100vh - 96px)*16/9));aspect-ratio:16/9}
+.lbf.v{height:min(calc(100vh - 96px),calc((100vw - 32px)*16/9));aspect-ratio:9/16}
+.lbf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lbx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:#111;color:#fff;font-size:16px;cursor:pointer}
+/* See my work: soft white glow that breathes */
+.btn.glowbtn{box-shadow:0 0 0 0 rgba(255,255,255,.5),0 0 24px rgba(255,255,255,.35);animation:glowp 2.4s ease-in-out infinite}
+.btn.glowbtn:hover{box-shadow:0 0 32px rgba(255,255,255,.6)}
+@keyframes glowp{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.45),0 0 18px rgba(255,255,255,.3)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0),0 0 42px rgba(255,255,255,.6)}}
+/* phones: brighter text, lighter blur */
+@media(max-width:700px){
+  :root{--mid:#f0f0f0;--dim:#cfcfcf}
+  .hero h1{color:rgba(255,255,255,.82)}
+  .dim{color:#bdbdbd}
+  .hcol{opacity:1!important}
+  .js .rv{filter:blur(6px)}
+  .js .split .w{filter:blur(4px)}
+}
 
 /* two-tone headings */
 .dim{color:#9e9e9e;text-shadow:none}
@@ -238,7 +262,7 @@ footer a:hover{color:var(--ink)}
       <p class="role rv" id="role" style="--d:.4s">Video Editor</p>
       <p class="lead rv" id="lead" style="--d:.5s"></p>
       <div class="ctas rv" style="--d:.62s">
-        <a class="btn pri" href="#work">See my work <span class="ar">→</span></a>
+        <a class="btn pri glowbtn" href="#work">See my work <span class="ar">→</span></a>
         <a class="btn" href="#contact">Let's work together</a>
       </div>
     </div>
@@ -394,6 +418,7 @@ const PLUGINS = [
   { name:'Beyond Carousel', type:'After Effects plugin',
     about:'Build carousel and scroll-style motion from one clean panel, in a few clicks.',
     image:'',            // e.g. 'plugins/beyond-carousel.jpg'
+    video:'beyond-carousel-preview.mp4',   // looping preview, upload this file next to index.html
     link:'https://www.supportkori.com/mustaa/extras/beyond-carousel-after-effects-plugin-v100-cohc',   // your SupportKori store link
     button:'Get Beyond Carousel' }
 ];
@@ -483,7 +508,8 @@ function player(v, ratio, tag) {
   } else if (/facebook\.com|fb\.watch/.test(link)) {
     inner = `<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(link)}&show_text=false" loading="lazy" allowfullscreen title="${t}"></iframe>`;
   } else if ((m = link.match(/drive\.google\.com\/file\/d\/([\w-]+)/))) {
-    inner = `<iframe src="https://drive.google.com/file/d/${m[1]}/preview" loading="lazy" allow="autoplay" allowfullscreen title="${t}"></iframe>`;
+    const r0 = (v.ratio || ratio) === '9:16' ? 'v' : 'h';
+    inner = `<button class="play" type="button" data-drive="${m[1]}" data-r="${r0}" aria-label="Play ${t || 'video'}">${thumb || `<img src="https://drive.google.com/thumbnail?id=${m[1]}&sz=w1280" alt="" loading="lazy" onerror="this.remove()">`}<span class="pbtn"></span></button>`;
   } else if ((m = link.match(/vimeo\.com\/(\d+)/))) {
     inner = `<iframe src="https://player.vimeo.com/video/${m[1]}" loading="lazy" allow="fullscreen; picture-in-picture" title="${t}"></iframe>`;
   } else if (link) {
@@ -509,6 +535,19 @@ function renderWork(region) {
 }
 $('#b-int').addEventListener('click', () => renderWork('international'));
 $('#b-bd').addEventListener('click', () => renderWork('bangladesh'));
+/* Drive videos play in a full-screen viewer sized to the video's shape, so phones show them the right way up */
+const lb = document.createElement('div'); lb.className = 'lb'; lb.hidden = true;
+lb.innerHTML = '<button class="lbx" type="button" aria-label="Close">✕</button><div class="lbf"></div>';
+document.body.append(lb);
+function closeLb() { lb.hidden = true; lb.querySelector('.lbf').innerHTML = ''; document.documentElement.style.overflow = ''; }
+lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lbx')) closeLb(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+$('#cats').addEventListener('click', e => {
+  const d = e.target.closest('[data-drive]'); if (!d) return;
+  const f = lb.querySelector('.lbf'); f.className = 'lbf ' + d.dataset.r;
+  f.innerHTML = `<iframe src="https://drive.google.com/file/d/${d.dataset.drive}/preview" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`;
+  lb.hidden = false; document.documentElement.style.overflow = 'hidden';
+});
 $('#cats').addEventListener('click', e => {
   const b = e.target.closest('[data-yt]'); if (!b) return;
   const f = document.createElement('iframe');
@@ -532,11 +571,13 @@ $('#steps').innerHTML = STEPS.map((s, i) =>
 
 /* plugins */
 $('#plugs').innerHTML = PLUGINS.map(p => {
-  const u = safe(p.link), img = safe(p.image);
-  return `<article class="plug"><div class="art">${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy">` : '<div class="slides"><i></i><i></i><i></i><i></i><i></i></div>'}</div>
+  const u = safe(p.link), img = safe(p.image), vid = safe(p.video);
+  const art = vid ? `<video src="${esc(vid)}" autoplay muted loop playsinline preload="auto" aria-label="${esc(p.name)} preview"></video>`
+    : img ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy">` : '<div class="slides"><i></i><i></i><i></i><i></i><i></i></div>';
+  return `<article class="plug"><div class="art">${art}</div>
   <div class="body"><span class="mono">${esc(p.type)}</span><h3 style="font-size:24px">${esc(p.name)}</h3><p>${esc(p.about)}</p>
   ${u ? `<a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">${esc(p.button || 'Get it')} <span class="ar">→</span></a>` : '<span class="btn" aria-disabled="true" style="opacity:.5;cursor:default">Store link soon</span>'}</div></article>`;
-}).join('') + '<div class="plug more"><p>More plugins and extensions on the way.</p></div>';
+}).join('');
 
 /* top bar: solid after scrolling, hides going down, returns going up */
 const bar = $('#topbar'), hero = $('#hero'), tl = $('#tl'), trk = $('#trk2');
@@ -633,6 +674,7 @@ function watch(root) {
   root.querySelectorAll('.rv:not(.in), .split:not(.in), .cat:not(.in)').forEach(el => io ? io.observe(el) : el.classList.add('in'));
 }
 watch(document);
+setTimeout(() => document.querySelectorAll('.hero .rv, .hero .split').forEach(el => el.classList.add('in')), 1800);
 renderWork('international');
 layout();
 frame();
