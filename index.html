@@ -110,6 +110,13 @@ section{padding:clamp(96px,13vw,160px) 0 0}
 .seg button{position:relative;z-index:1;height:44px;padding:0 22px;border:0;background:none;color:var(--mid);font:500 14px var(--sans);cursor:pointer;transition:color .35s;white-space:nowrap}
 .seg button[aria-pressed=true]{color:#0a0a0a}
 
+.tabs{display:flex;gap:10px;margin:0 0 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0}
+.tabs::-webkit-scrollbar{display:none}
+.tabs:empty{display:none}
+.tabs button{flex:none;height:42px;padding:0 20px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);color:var(--mid);font:500 14px var(--sans);cursor:pointer;white-space:nowrap;transition:background .35s,color .35s,border-color .35s}
+.tabs button:hover{color:var(--ink);border-color:rgba(255,255,255,.35)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#0a0a0a;border-color:var(--ink)}
+@media(max-width:620px){.tabs button{height:38px;padding:0 16px;font-size:13px}}
 .cat{padding:48px 0;border-top:1px solid var(--line)}
 .cat:last-child{border-bottom:1px solid var(--line)}
 .cat .meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;margin-bottom:26px}
@@ -290,6 +297,7 @@ footer a:hover{color:var(--ink)}
           <button type="button" id="b-bd" aria-pressed="false">Bangladesh</button>
         </div>
       </div>
+      <div class="tabs" id="tabs" role="group" aria-label="Video type"></div>
       <div id="cats"></div>
     </div>
   </section>
@@ -378,22 +386,25 @@ const LINKS = [
    Works with YouTube, Instagram reels, TikTok, Facebook, Google Drive, Vimeo,
    or a file you upload next to index.html, like 'videos/promo.mp4'.
    Add  ratio: '9:16'  to a video to show it tall (reels / shorts).          */
+/* TABS — true = small buttons (SaaS, YouTube ...) above the videos, one type shown at a time.
+   A button appears by itself once a type has at least one video. Button text = short:'...' */
+const TABS = { international: true, bangladesh: false };
 const WORK = {
   international: [
-    { name:'SaaS product animation', ratio:'16:9', note:'Turn features into a clear, polished story that makes people want to sign up.', videos:[
+    { name:'SaaS product animation', short:'SaaS', ratio:'16:9', note:'Turn features into a clear, polished story that makes people want to sign up.', videos:[
       { title:'', link:'https://youtu.be/Ld8MWdVtyD8' },
       { title:'', link:'https://youtu.be/CTSz8DEP6V8' },
       { title:'', link:'https://youtu.be/vv1VOAPpQPQ' },
     ]},
-    { name:'Talking-head editing', ratio:'9:16', note:'Tight cuts, captions and motion that keep your audience listening till the end.', videos:[
+    { name:'Talking-head editing', short:'Talking head', ratio:'9:16', note:'Tight cuts, captions and motion that keep your audience listening till the end.', videos:[
     ]},
-    { name:'YouTube long-form', ratio:'16:9', note:'Strong openings and steady pacing that lift watch time and stop viewers skipping.', videos:[
+    { name:'YouTube long-form', short:'YouTube', ratio:'16:9', note:'Strong openings and steady pacing that lift watch time and stop viewers skipping.', videos:[
       { title:'', link:'https://youtu.be/on1v6QQtwR0' },
     ]},
-    { name:'VSL', ratio:'16:9', note:'A video sales letter paced to build trust and turn interest into orders.', videos:[
+    { name:'VSL', short:'VSL', ratio:'16:9', note:'A video sales letter paced to build trust and turn interest into orders.', videos:[
       { title:'', link:'https://youtu.be/FyLlxYWNSRw' },
     ]},
-    { name:'Shorts & reels', ratio:'9:16', note:'Scroll-stopping starts and fast rhythm, made for views and shares.', videos:[
+    { name:'Shorts & reels', short:'Shorts & Reels', ratio:'9:16', note:'Scroll-stopping starts and fast rhythm, made for views and shares.', videos:[
       { title:'', link:'https://youtube.com/shorts/aN9NSAiYmBs' },
       { title:'', link:'https://youtube.com/shorts/MhgXbv4u_nA' },
       { title:'', link:'https://youtu.be/WDOPOF6ZPM0' },
@@ -524,19 +535,36 @@ function player(v, ratio, tag) {
 }
 const emptyCard = ratio => `<figure class="card rv empty ${ratio === '9:16' ? 'v' : 'h'}"><div class="frame"><div><i></i></div></div></figure>`;
 
-function renderWork(region) {
-  const list = WORK[region].filter(c => SITE.showEmptySlots || c.videos.length);
+const tabPick = {};
+function showCats(region, list) {
   $('#cats').innerHTML = list.map((c, i) => {
     const cards = c.videos.map(v => player(v, c.ratio, c.name)).join('') || emptyCard(c.ratio);
     const n = c.videos.length, kind = c.ratio === '9:16' ? 'v' : 'h';
-    return `<div class="cat"><div class="meta rv"><span class="mono">${String(i + 1).padStart(2, '0')}</span><h3>${esc(c.name)}</h3><span class="mono">${n ? `${n} video${n > 1 ? 's' : ''}` : esc(c.ratio)}</span><p>${esc(c.note)}</p></div><div class="grid ${kind}${n < 2 || (kind === 'h' && n === 2) ? ' one' : ''}">${cards}</div></div>`;
+    return `<div class="cat"><div class="meta rv"><span class="mono">${String((c._i ?? i) + 1).padStart(2, '0')}</span><h3>${esc(c.name)}</h3><span class="mono">${n ? `${n} video${n > 1 ? 's' : ''}` : esc(c.ratio)}</span><p>${esc(c.note)}</p></div><div class="grid ${kind}${n < 2 || (kind === 'h' && n === 2) ? ' one' : ''}">${cards}</div></div>`;
   }).join('') || '<p style="color:var(--dim)">New work coming soon.</p>';
   $('#cats').querySelectorAll('.grid').forEach(g => [...g.children].forEach((c, k) => c.style.setProperty('--d', `${.12 + Math.min(k, 5) * .09}s`)));
   watch($('#cats'));
+}
+function renderWork(region, pick) {
+  const list = WORK[region].filter(c => SITE.showEmptySlots || c.videos.length).map((c, i) => ({ ...c, _i: i }));
+  const useTabs = TABS[region] && list.length > 1;
+  if (useTabs) {
+    if (pick != null) tabPick[region] = pick;
+    const k = Math.min(tabPick[region] || 0, list.length - 1);
+    $('#tabs').innerHTML = list.map((c, i) => `<button type="button" data-tab="${i}" aria-pressed="${i === k}">${esc(c.short || c.name)}</button>`).join('');
+    showCats(region, [list[k]]);
+  } else {
+    $('#tabs').innerHTML = '';
+    showCats(region, list);
+  }
   $('#seg').dataset.on = region;
   $('#b-int').setAttribute('aria-pressed', region === 'international');
   $('#b-bd').setAttribute('aria-pressed', region === 'bangladesh');
 }
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  renderWork($('#seg').dataset.on || 'international', +b.dataset.tab);
+});
 $('#b-int').addEventListener('click', () => renderWork('international'));
 $('#b-bd').addEventListener('click', () => renderWork('bangladesh'));
 /* Drive videos: tap the play button and the video plays right inside its own box, same on phone and PC */
