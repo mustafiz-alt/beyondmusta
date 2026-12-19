@@ -117,6 +117,9 @@ section{padding:clamp(96px,13vw,160px) 0 0}
 .tabs button:hover{color:var(--ink);border-color:rgba(255,255,255,.35)}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#0a0a0a;border-color:var(--ink)}
 @media(max-width:620px){.tabs button{height:38px;padding:0 16px;font-size:13px}}
+.tabs{padding:10px 6px 12px;margin:-8px -6px 0}
+.tabs button.next{color:var(--ink);border-color:rgba(255,255,255,.7);animation:glowp 2.4s ease-in-out infinite;display:inline-flex;align-items:center;gap:8px}
+.tabs button .nx{font-size:11px;font-weight:600;letter-spacing:.02em;padding:3px 9px;border-radius:999px;background:var(--ink);color:#0a0a0a;animation:breath 1.2s ease-in-out infinite alternate}
 .cat{padding:48px 0;border-top:1px solid var(--line)}
 .cat:last-child{border-bottom:1px solid var(--line)}
 .cat .meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;margin-bottom:26px}
@@ -535,7 +538,7 @@ function player(v, ratio, tag) {
 }
 const emptyCard = ratio => `<figure class="card rv empty ${ratio === '9:16' ? 'v' : 'h'}"><div class="frame"><div><i></i></div></div></figure>`;
 
-const tabPick = {};
+const tabPick = {}, tabSeen = {};
 function showCats(region, list) {
   $('#cats').innerHTML = list.map((c, i) => {
     const cards = c.videos.map(v => player(v, c.ratio, c.name)).join('') || emptyCard(c.ratio);
@@ -551,7 +554,11 @@ function renderWork(region, pick) {
   if (useTabs) {
     if (pick != null) tabPick[region] = pick;
     const k = Math.min(tabPick[region] || 0, list.length - 1);
-    $('#tabs').innerHTML = list.map((c, i) => `<button type="button" data-tab="${i}" aria-pressed="${i === k}">${esc(c.short || c.name)}</button>`).join('');
+    const seen = tabSeen[region] = tabSeen[region] || new Set(); seen.add(k);
+    /* the next type not opened yet glows with "Click here" until it is clicked */
+    let nx = -1; for (let j = 1; j < list.length; j++) { const t = (k + j) % list.length; if (!seen.has(t)) { nx = t; break; } }
+    $('#tabs').innerHTML = list.map((c, i) => `<button type="button" data-tab="${i}" aria-pressed="${i === k}"${i === nx ? ' class="next"' : ''}>${esc(c.short || c.name)}${i === nx ? '<span class="nx">Click here</span>' : ''}</button>`).join('');
+    const nb = $('#tabs .next'); if (nb) { const T = $('#tabs'); const r = nb.offsetLeft + nb.offsetWidth - T.clientWidth + 12; if (r > T.scrollLeft) T.scrollLeft = r; }
     showCats(region, [list[k]]);
   } else {
     $('#tabs').innerHTML = '';
